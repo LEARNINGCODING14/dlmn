@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hệ thống lưu trữ học liệu - Demo</title>
+    <style>
+        :root {
+            --primary: #0b74da;
+            --muted: #666;
+            --bg: #f5f7fb
+        }
+
+        body {
+            font-family: Inter, Arial, Helvetica, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: #222
+        }
+
+        .wrap {
+            max-width: 1100px;
+            margin: 0 auto
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px
+        }
+
+        h1 {
+            font-size: 20px;
+            margin: 0
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 10px;
+            padding: 18px;
+            box-shadow: 0 6px 18px rgba(13, 38, 76, 0.08);
+            margin-bottom: 16px
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-top: 8px
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e3e6ee;
+            border-radius: 8px;
+            margin-top: 6px;
+            font-size: 14px;
+            box-sizing: border-box
+        }
+
+        button {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600
+        }
+
+        button.ghost {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary)
+        }
+
+        .row {
+            display: flex;
+            gap: 12px
+        }
+
+        .col {
+            flex: 1
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .small {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center
+        }
+
+        #libraryBtn {
+            background: #fff;
+            color: var(--primary);
+            border: 1px solid var(--primary)
+        }
+
+        .file-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px
+        }
+
+        .file-table th,
+        .file-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eef2f7;
+            text-align: left
+        }
+
+        .file-table th {
+            background: #fbfdff;
+            color: var(--muted)
+        }
+
+        .meta {
+            font-size: 12px;
+            color: #666
+        }
+
+        .search-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-top: 12px
+        }
+
+        .pill {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #f1f6ff;
+            color: var(--primary);
+            font-weight: 600
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px
+        }
+
+        a.link {
+            color: var(--primary);
+            text-decoration: none;
+            cursor: pointer
+        }
+
+        footer {
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+            margin-top: 20px
+        }
+
+        .notice {
+            font-size: 13px;
+            color: #b44;
+            margin-top: 8px
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header>
+            <h1>📚 Thư viện học liệu (Demo)</h1>
+            <div class="top-actions">
+                <span id="userEmailLabel" class="small"></span>
+                <button id="libraryBtn" class="ghost">Thư viện</button>
+            </div>
+        </header>
+
+        <!-- AUTH -->
+        <div id="authCard" class="card">
+            <h2>Đăng nhập / Đăng ký (Email)</h2>
+            <p class="small">Sử dụng email để đăng ký & đăng nhập. (Lưu local trên trình duyệt).</p>
+            <form id="authForm">
+                <label>Email</label>
+                <input id="authEmail" type="email" placeholder="you@example.com" required />
+                <label>Mật khẩu</label>
+                <input id="authPwd" type="password" placeholder="Mật khẩu" required />
+                <div style="display:flex;gap:8px;margin-top:10px">
+                    <button type="submit" id="authSubmit">Đăng nhập</button>
+                    <button type="button" id="registerBtn" class="ghost">Đăng ký</button>
+                    <button type="button" id="forgotBtn" class="ghost">Quên mật khẩu</button>
+                </div>
+            </form>
+            <p class="small" style="margin-top:10px">
+                Muốn đăng nhập bằng Google thật thì cần làm OAuth & backend; ở đây là bản demo.
+            </p>
+            <div id="forgotSection" class="hidden" style="margin-top:8px">
+                <label>Đặt mật khẩu mới cho email</label>
+                <input id="forgotEmail" type="email" placeholder="Email" />
+                <input id="forgotNewPwd" type="password" placeholder="Mật khẩu mới" />
+                <div style="margin-top:6px">
+                    <button id="doResetBtn">Đặt lại</button>
+                    <button id="cancelReset" class="ghost">Hủy</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- INFO FORM -->
+        <div id="infoCard" class="card hidden">
+            <h2>Thông tin người dùng</h2>
+            <form id="infoForm">
+                <div class="row">
+                    <div class="col">
+                        <label>Địa chỉ trường</label>
+                        <input id="school" type="text" placeholder="Ví dụ: Trường Tiểu học A" required />
+                    </div>
+                    <div class="col">
+                        <label>Tên giáo viên</label>
+                        <input id="teacher" type="text" placeholder="Tên giáo viên" required />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <label>Lớp dạy</label>
+                        <input id="className" type="text" placeholder="Ví dụ: 5A" required />
+                    </div>
+                    <div class="col">
+                        <label>Năm học</label>
+                        <input id="year" type="number" placeholder="2025" required />
+                    </div>
+                </div>
+                <div style="margin-top:8px">
+                    <button type="submit">Lưu và vào Thư viện</button>
+                    <button id="logoutFromInfo" type="button" class="ghost">Đăng xuất</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- LIBRARY -->
+        <div id="libraryCard" class="card hidden">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <h2>Thư viện học liệu</h2>
+                <div>
+                    <button id="logoutBtn" class="ghost">Đăng xuất</button>
+                </div>
+            </div>
+
+            <div style="margin-top:8px">
+                <div class="row">
+                    <div class="col">
+                        <label>Upload (Word/Excel/PowerPoint)</label>
+                        <input id="fileInput" type="file" multiple
+                            accept=".doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf,.txt" />
+                    </div>
+                    <div style="width:220px">
+                        <label>Gắn tag / Ghi chú (tùy chọn)</label>
+                        <input id="fileNote" type="text" placeholder="Ví dụ: Bài giảng chương 1" />
+                        <div style="margin-top:8px;display:flex;gap:8px">
+                            <button id="uploadBtn">Tải lên</button>
+                            <button id="exportAllBtn" class="ghost">Export thư viện</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="search-row">
+                    <input id="searchInput" type="text" placeholder="Tìm theo tên file, tag, năm, lớp..." />
+                    <select id="filterType">
+                        <option value="">Tất cả định dạng</option>
+                        <option value="doc">Word (.doc/.docx)</option>
+                        <option value="xls">Excel (.xls/.xlsx)</option>
+                        <option value="ppt">PowerPoint (.ppt/.pptx)</option>
+                        <option value="pdf">PDF</option>
+                    </select>
+                    <button id="searchBtn" class="ghost">Tìm</button>
+                    <button id="importBtn" class="ghost">Import file chia sẻ</button>
+                    <input id="importFile" type="file" accept=".json" class="hidden" />
+                </div>
+            </div>
+
+            <div id="filesArea" style="margin-top:12px"></div>
+        </div>
+
+        <footer class="small">
+            LƯU Ý: Đây là bản demo chạy hoàn toàn trên trình duyệt (client-side). Để chia sẻ công khai hoặc đăng nhập
+            Google thật cần server + OAuth. Dữ liệu lưu trong trình duyệt/IndexedDB.
+        </footer>
+    </div>
+
+    <script>
+        /* =========================
+          Helper: IDB wrapper (promisified)
+           - DB name: study_lib_db
+           - objectStore: files (key path auto)
+           Stored file record format:
+           { id: auto, owner: email, name, type, size, note, uploadedAt, blob }
+           Also store user info in localStorage as users[email] = password (base64) and teacherInfo_email in localStorage
+           ========================= */
+        const DB_NAME = "study_lib_db";
+        const DB_VERSION = 1;
+        const STORE_FILES = "files";
+        let db = null;
+
+        function openDB() {
+            return new Promise((res, rej) => {
+                const req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onupgradeneeded = evt => {
+                    const idb = evt.target.result;
+                    if (!idb.objectStoreNames.contains(STORE_FILES)) {
+                        const store = idb.createObjectStore(STORE_FILES, { keyPath: "id", autoIncrement: true });
+                        store.createIndex("owner", "owner", { unique: false });
+                        store.createIndex("name", "name", { unique: false });
+                        store.createIndex("uploadedAt", "uploadedAt", { unique: false });
+                    }
+                };
+                req.onsuccess = e => { db = e.target.result; res(db); };
+                req.onerror = e => rej(e.target.error);
+            });
+        }
+
+        function addFileRecord(record) {
+            return new Promise(async (res, rej) => {
+                if (!db) await openDB();
+                const tx = db.transaction(STORE_FILES, "readwrite");
+                const store = tx.objectStore(STORE_FILES);
+                const r = store.add(record);
+                r.onsuccess = e => res(e.target.result);
+                r.onerror = e => rej(e.target.error);
+            });
+        }
+
+        function getFilesByOwner(owner) {
+            return new Promise(async (res, rej) => {
+                if (!db) await openDB();
+                const tx = db.transaction(STORE_FILES, "readonly");
+                const store = tx.objectStore(STORE_FILES);
+                const index = store.index("owner");
+                const req = index.getAll(owner);
+                req.onsuccess = e => res(e.target.result || []);
+                req.onerror = e => rej(e.target.error);
+            });
+        }
+
+        function deleteFileById(id) {
+            return new Promise(async (res, rej) => {
+                if (!db) await openDB();
+                const tx = db.transaction(STORE_FILES, "readwrite");
+                const store = tx.objectStore(STORE_FILES);
+                const req = store.delete(id);
+                req.onsuccess = () => res(true);
+                req.onerror = e => rej(e.target.error);
+            });
+        }
+
+        function getFileById(id) {
+            return new Promise(async (res, rej) => {
+                if (!db) await openDB();
+                const tx = db.transaction(STORE_FILES, "readonly");
+                const store = tx.objectStore(STORE_FILES);
+                const req = store.get(id);
+                req.onsuccess = e => res(e.target.result);
+                req.onerror = e => rej(e.target.error);
+            });
+        }
+
+        /* =========================
+          Simple user store (localStorage) - demo only
+          ========================= */
+        function usersObj() { return JSON.parse(localStorage.getItem("users_demo") || "{}"); }
+        function saveUsers(u) { localStorage.setItem("users_demo", JSON.stringify(u)); }
+        function saveCurrentUser(email) { localStorage.setItem("currentUser_demo", email); }
+        function getCurrentUser() { return localStorage.getItem("currentUser_demo"); }
+        function logoutCurrentUser() { localStorage.removeItem("currentUser_demo"); }
+        function saveTeacherInfo(email, info) { localStorage.setItem("teacherInfo_" + email, JSON.stringify(info)); }
+        function getTeacherInfo(email) { return JSON.parse(localStorage.getItem("teacherInfo_" + email) || "null"); }
+
+        /* =========================
+          UI bindings & logic
+          ========================= */
+        document.addEventListener("DOMContentLoaded", async () => {
+            await openDB();
+            bindAuth();
+            bindLibraryBtn();
+            refreshUIForAuth();
+        });
+
+        function bindAuth() {
+            const authForm = document.getElementById("authForm");
+            const registerBtn = document.getElementById("registerBtn");
+            const forgotBtn = document.getElementById("forgotBtn");
+            const forgotSection = document.getElementById("forgotSection");
+            const doResetBtn = document.getElementById("doResetBtn");
+            const cancelReset = document.getElementById("cancelReset");
+
+            authForm.addEventListener("submit", (e) => {
+                e.preventDefault();
+                const email = document.getElementById("authEmail").value.trim().toLowerCase();
+                const pwd = document.getElementById("authPwd").value;
+                if (!email || !pwd) { alert("Vui lòng nhập email & mật khẩu"); return; }
+                const users = usersObj();
+                if (users[email] && users[email] === btoa(pwd)) {
+                    // success login
+                    saveCurrentUser(email);
+                    refreshUIForAuth();
+                    showInfoIfNeeded(email);
+                } else {
+                    alert("Sai email hoặc mật khẩu hoặc tài khoản chưa đăng ký.");
+                }
+            });
+
+            registerBtn.addEventListener("click", () => {
+                const email = document.getElementById("authEmail").value.trim().toLowerCase();
+                const pwd = document.getElementById("authPwd").value;
+                if (!email || !pwd) { alert("Nhập email & mật khẩu để đăng ký"); return; }
+                const users = usersObj();
+                if (users[email]) { alert("Email đã tồn tại."); return; }
+                users[email] = btoa(pwd); // base64 (không an toàn, demo)
+                saveUsers(users);
+                alert("Đăng ký thành công. Bạn có thể đăng nhập ngay.");
+            });
+
+            forgotBtn.addEventListener("click", () => { forgotSection.classList.remove("hidden"); });
+            cancelReset.addEventListener("click", () => { forgotSection.classList.add("hidden"); });
+
+            doResetBtn.addEventListener("click", () => {
+                const e = document.getElementById("forgotEmail").value.trim().toLowerCase();
+                const np = document.getElementById("forgotNewPwd").value;
+                if (!e || !np) { alert("Nhập email & mật khẩu mới"); return; }
+                const users = usersObj();
+                if (!users[e]) { alert("Email chưa có trong hệ thống"); return; }
+                users[e] = btoa(np);
+                saveUsers(users);
+                alert("Đã đặt lại mật khẩu. Hãy đăng nhập.");
+                forgotSection.classList.add("hidden");
+            });
+
+            // logout btns
+            document.getElementById("logoutBtn").addEventListener("click", () => {
+                logoutCurrentUser();
+                refreshUIForAuth();
+            });
+            document.getElementById("logoutFromInfo").addEventListener("click", () => {
+                logoutCurrentUser();
+                refreshUIForAuth();
+            });
+
+            // Import file share
+            document.getElementById("importBtn").addEventListener("click", () => {
+                document.getElementById("importFile").click();
+            });
+            document.getElementById("importFile").addEventListener("change", async (ev) => {
+                const file = ev.target.files[0];
+                if (!file) return;
+                const text = await file.text();
+                try {
+                    const obj = JSON.parse(text);
+                    // expected format: { metadata: {...}, dataBase64: "..." }
+                    if (!obj || !obj.metadata || !obj.dataBase64) { alert("File không hợp lệ"); return; }
+                    const owner = getCurrentUser();
+                    if (!owner) { alert("Bạn cần đăng nhập trước khi import."); return; }
+                    const blob = base64ToBlob(obj.dataBase64, obj.metadata.type);
+                    const rec = {
+                        owner, name: obj.metadata.name, type: obj.metadata.type, size: obj.metadata.size,
+                        note: obj.metadata.note || "", uploadedAt: new Date().toLocaleString(), blob
+                    };
+                    await addFileRecord(rec);
+                    alert("Import thành công.");
+                    loadAndRenderFiles();
+                } catch (err) {
+                    console.error(err);
+                    alert("Import thất bại: " + err.message);
+                } finally {
+                    ev.target.value = "";
+                }
+            });
+
+            // Export all (library)
+            document.getElementById("exportAllBtn").addEventListener("click", async () => {
+                const owner = getCurrentUser();
+                if (!owner) { alert("Login đã"); return; }
+                const files = await getFilesByOwner(owner);
+                if (!files.length) { alert("Thư viện rỗng"); return; }
+                // build array of metadata only and ask user to export selected vs all -> implement export all records without blobs? We'll export metadata+blobs base64 for convenience
+                const exportList = [];
+                for (let f of files) {
+                    const blob = f.blob;
+                    const arrBuf = await blob.arrayBuffer();
+                    const b64 = arrayBufferToBase64(arrBuf);
+                    exportList.push({ metadata: { name: f.name, type: f.type, size: f.size, note: f.note, uploadedAt: f.uploadedAt }, dataBase64: b64 });
+                }
+                const dataStr = JSON.stringify({ exportedAt: new Date().toLocaleString(), owner, items: exportList });
+                const url = URL.createObjectURL(new Blob([dataStr], { type: "application/json" }));
+                const a = document.createElement("a"); a.href = url; a.download = `library_${owner.replace(/[@.]/g, '_')}.json`; a.click();
+                URL.revokeObjectURL(url);
+            });
+
+            // upload button
+            document.getElementById("uploadBtn").addEventListener("click", async () => {
+                const files = document.getElementById("fileInput").files;
+                const note = document.getElementById("fileNote").value.trim();
+                const owner = getCurrentUser();
+                if (!owner) { alert("Bạn cần đăng nhập để upload."); return; }
+                if (!files || files.length === 0) { alert("Chọn file để upload."); return; }
+                for (let f of files) {
+                    const blob = f.slice(0, f.size, f.type || "application/octet-stream");
+                    const rec = { owner, name: f.name, type: f.type || detectTypeFromName(f.name), size: f.size, note, uploadedAt: new Date().toLocaleString(), blob };
+                    await addFileRecord(rec);
+                }
+                document.getElementById("fileInput").value = "";
+                document.getElementById("fileNote").value = "";
+                alert("Upload hoàn tất.");
+                loadAndRenderFiles();
+            });
+
+            // search
+            document.getElementById("searchBtn").addEventListener("click", loadAndRenderFiles);
+            document.getElementById("searchInput").addEventListener("keydown", (e) => { if (e.key === "Enter") { loadAndRenderFiles(); e.preventDefault(); } });
+        }
+
+        function bindLibraryBtn() {
+            const libBtn = document.getElementById("libraryBtn");
+            libBtn.addEventListener("click", () => {
+                const cur = getCurrentUser();
+                if (!cur) { alert("Bạn cần đăng nhập để vào Thư viện"); return; }
+                // show library
+                document.getElementById("authCard").classList.add("hidden");
+                document.getElementById("infoCard").classList.add("hidden");
+                document.getElementById("libraryCard").classList.remove("hidden");
+                loadAndRenderFiles();
+            });
+        }
+
+        /* Refresh UI on login state */
+        function refreshUIForAuth() {
+            const cur = getCurrentUser();
+            document.getElementById("userEmailLabel").textContent = cur ? cur : "";
+            if (cur) {
+                // hide auth, show info if teacher info missing else show library
+                document.getElementById("authCard").classList.add("hidden");
+                const info = getTeacherInfo(cur);
+                if (!info) {
+                    document.getElementById("infoCard").classList.remove("hidden");
+                    document.getElementById("libraryCard").classList.add("hidden");
+                } else {
+                    document.getElementById("infoCard").classList.add("hidden");
+                    document.getElementById("libraryCard").classList.remove("hidden");
+                }
+            } else {
+                document.getElementById("authCard").classList.remove("hidden");
+                document.getElementById("infoCard").classList.add("hidden");
+                document.getElementById("libraryCard").classList.add("hidden");
+            }
+        }
+
+        /* Show info form if needed */
+        function showInfoIfNeeded(email) {
+            const info = getTeacherInfo(email);
+            if (!info) {
+                document.getElementById("infoCard").classList.remove("hidden");
+                document.getElementById("libraryCard").classList.add("hidden");
+            } else {
+                document.getElementById("infoCard").classList.add("hidden");
+                document.getElementById("libraryCard").classList.remove("hidden");
+                loadAndRenderFiles();
+            }
+        }
+
+        /* INFO FORM */
+        document.getElementById("infoForm").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const school = document.getElementById("school").value.trim();
+            const teacher = document.getElementById("teacher").value.trim();
+            const className = document.getElementById("className").value.trim();
+            const year = document.getElementById("year").value.trim();
+            const owner = getCurrentUser();
+            if (!owner) { alert("Lỗi: không tìm user"); return; }
+            const info = { school, teacher, className, year };
+            saveTeacherInfo(owner, info);
+            alert("Lưu thông tin thành công.");
+            refreshUIForAuth();
+            loadAndRenderFiles();
+        });
+
+        /* Load files based on search/filter and render */
+        async function loadAndRenderFiles() {
+            const owner = getCurrentUser();
+            if (!owner) return;
+            const all = await getFilesByOwner(owner);
+            const q = document.getElementById("searchInput").value.trim().toLowerCase();
+            const typeFilter = document.getElementById("filterType").value;
+            let filtered = all;
+            if (q) {
+                filtered = filtered.filter(f => (f.name && f.name.toLowerCase().includes(q)) || (f.note && f.note.toLowerCase().includes(q)));
+            }
+            if (typeFilter) {
+                filtered = filtered.filter(f => {
+                    if (typeFilter === "doc") return /\.docx?$/.test(f.name.toLowerCase());
+                    if (typeFilter === "xls") return /\.xlsx?$/.test(f.name.toLowerCase());
+                    if (typeFilter === "ppt") return /\.pptx?$/.test(f.name.toLowerCase());
+                    if (typeFilter === "pdf") return /\.pdf$/.test(f.name.toLowerCase());
+                    return true;
+                });
+            }
+            renderFileList(filtered);
+        }
+
+        /* Render file list table */
+        function renderFileList(files) {
+            const area = document.getElementById("filesArea");
+            if (!files || files.length === 0) {
+                area.innerHTML = "<p class='small'>Không có học liệu nào.</p>";
+                return;
+            }
+            let html = `<table class="file-table"><thead><tr><th>STT</th><th>Tên file</th><th>Ghi chú / Tag</th><th>Ngày tải lên</th><th>Hành động</th></tr></thead><tbody>`;
+            files.sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+            files.forEach((f, i) => {
+                html += `<tr>
+      <td style="width:60px">${i + 1}</td>
+      <td><strong>${escapeHtml(f.name)}</strong><div class="meta">${f.type || '—'} • ${formatSize(f.size)}</div></td>
+      <td>${escapeHtml(f.note || '')}</td>
+      <td>${escapeHtml(f.uploadedAt || '')}</td>
+      <td class="actions">
+        <button onclick="downloadFile(${f.id})">Mở/Tải</button>
+        <button onclick="exportSingle(${f.id})" class="ghost">Gửi</button>
+        <button onclick="removeFile(${f.id})" class="ghost">Xóa</button>
+      </td>
+    </tr>`;
+            });
+            html += `</tbody></table>`;
+            area.innerHTML = html;
+        }
+
+        /* Actions: download/open, export single, remove */
+        async function downloadFile(id) {
+            const rec = await getFileById(id);
+            if (!rec) { alert("File không tìm thấy"); return; }
+            const blob = rec.blob;
+            const url = URL.createObjectURL(blob);
+            // open in new tab if type allows, else trigger download
+            const ext = (rec.name || "").toLowerCase();
+            if (/\.pdf$/.test(ext) || /\.txt$/.test(ext) || /\.html?$/.test(ext)) {
+                window.open(url, "_blank");
+            } else {
+                const a = document.createElement("a"); a.href = url; a.download = rec.name; a.click();
+            }
+            // revoke later
+            setTimeout(() => URL.revokeObjectURL(url), 10000);
+        }
+
+        async function exportSingle(id) {
+            const rec = await getFileById(id);
+            if (!rec) { alert("File không tìm thấy"); return; }
+            const arr = await rec.blob.arrayBuffer();
+            const b64 = arrayBufferToBase64(arr);
+            const payload = { metadata: { name: rec.name, type: rec.type, size: rec.size, note: rec.note }, dataBase64: b64 };
+            const dataStr = JSON.stringify(payload);
+            const url = URL.createObjectURL(new Blob([dataStr], { type: "application/json" }));
+            const a = document.createElement("a"); a.href = url; a.download = `share_${rec.name.replace(/\s+/g, '_')}.json`; a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        /* Remove file */
+        async function removeFile(id) {
+            if (!confirm("Xác nhận xóa file này?")) return;
+            await deleteFileById(id);
+            alert("Xóa thành công.");
+            loadAndRenderFiles();
+        }
+
+        /* =========================
+          Utilities
+          ========================= */
+        function escapeHtml(s) { if (!s) return ""; return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]); }
+        function formatSize(bytes) { if (!bytes) return "0 B"; const units = ["B", "KB", "MB", "GB"]; let i = 0; while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; } return bytes.toFixed(1) + " " + units[i]; }
+        function detectTypeFromName(name) { name = name.toLowerCase(); if (name.endsWith(".doc") || name.endsWith(".docx")) return "application/msword"; if (name.endsWith(".xls") || name.endsWith(".xlsx")) return "application/vnd.ms-excel"; if (name.endsWith(".ppt") || name.endsWith(".pptx")) return "application/vnd.ms-powerpoint"; if (name.endsWith(".pdf")) return "application/pdf"; return "application/octet-stream"; }
+        function arrayBufferToBase64(buffer) { let binary = ''; const bytes = new Uint8Array(buffer); const len = bytes.byteLength; for (let i = 0; i < len; i++) { binary += String.fromCharCode(bytes[i]); } return btoa(binary); }
+        function base64ToBlob(base64, type) { const binary = atob(base64); const len = binary.length; const arr = new Uint8Array(len); for (let i = 0; i < len; i++) { arr[i] = binary.charCodeAt(i); } return new Blob([arr], { type: type || "application/octet-stream" }); }
+
+        /* =========================
+          Export/import small helper (optional)
+          ========================= */
+
+        /* =========================
+          On load: render files if logged in
+          ========================= */
+        async function loadAndRenderFilesOnStart() {
+            if (getCurrentUser()) loadAndRenderFiles();
+        }
+        loadAndRenderFilesOnStart();
+
+    </script>
+</body>
+
+</html>
